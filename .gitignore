@@ -1,0 +1,65 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+.fleet
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# OS generated files
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# --- 專案排除（上 GitHub 用）---
+tools/
+test-mysql/
+test/
+docs/
+db/
+
+# --- 敏感／建置／暫存 ---
+# 後端可寫入目錄（cache/session/logs 等，api 子專案另有 .gitignore）
+api/writable/cache/*
+api/writable/session/*
+api/writable/logs/*
+api/writable/debugbar/*
+!api/writable/cache/index.html
+!api/writable/session/index.html
+!api/writable/logs/index.html
+!api/writable/debugbar/index.html
+api/public/uploads/*
+
+# 私鑰與憑證（勿提交）
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# 資料庫匯出／備份（可能含真實資料）
+*.sql.gz
+*.dump
+*-backup.sql
