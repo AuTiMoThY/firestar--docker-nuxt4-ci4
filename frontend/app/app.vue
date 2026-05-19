@@ -37,6 +37,8 @@ useSeoMeta({
 
 <template>
     <NuxtLayout>
-        <NuxtPage />
+        <!-- 須在 NuxtPage 啟用 keepalive；僅在單頁 definePageMeta 無法在切換到詳情頁時保留列表 -->
+        <!-- production build 下 include 依元件名稱可能失效，改以 max 快取最近頁面 -->
+        <NuxtPage :keepalive="{ max: 8 }" />
     </NuxtLayout>
 </template>

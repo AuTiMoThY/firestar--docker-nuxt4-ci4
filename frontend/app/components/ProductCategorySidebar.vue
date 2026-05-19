@@ -183,7 +183,7 @@ function toggleMobile() {
     @apply flex w-full cursor-pointer items-center justify-between py-3 px-4 font-bold text-[#546e7a] bg-[#e0e0e0] border-b border-gray-300;
 }
 .sidebar_nav {
-    @apply overflow-hidden;
+    @apply overflow-hidden sticky top-[36px];
 }
 .sidebar_nav :deep(.menu-list) {
     @apply flex flex-col gap-0.5 py-2;

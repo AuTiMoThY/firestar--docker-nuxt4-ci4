@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import type { NewProductItem } from "~/composables/useAppNewProducts";
 import type { ProductCategoryNode } from "~/composables/useProductsCategoryTree";
+import { consumeScrollRestorePending } from "~/utils/scrollRestore";
+
+defineOptions({ name: "ProductsCategoryPage" });
+
+definePageMeta({
+    key: (route) => route.fullPath,
+    /** 上一頁返回時阻止 Nuxt 預設捲到頂端（production 關鍵） */
+    scrollToTop: (to) => {
+        if (!import.meta.client) return true;
+        return !consumeScrollRestorePending(to.path);
+    }
+});
 
 const route = useRoute();
 
@@ -12,10 +24,14 @@ const categoryId = computed(() => {
     return Number.isNaN(n) ? null : n;
 });
 
-const { data: categoryTree, loading: categoryLoading } = useProductsCategoryTree();
+const { data: categoryTree, loading: categoryLoading } =
+    useProductsCategoryTree();
 
 /** 系列 ID 對應標題與 banner */
-const SERIES_META: Record<number, { label: string; slug: string; banner: string }> = {
+const SERIES_META: Record<
+    number,
+    { label: string; slug: string; banner: string }
+> = {
     1: { label: "男性", slug: "men", banner: "/images/men_top.jpg" },
     2: { label: "女性", slug: "women", banner: "/images/women_top.jpg" },
     3: { label: "高爾夫", slug: "golf", banner: "/images/men_top.jpg" }
@@ -37,7 +53,10 @@ function flattenTree(
 }
 
 /** 在樹中依 id 找出節點 */
-function findNodeById(nodes: ProductCategoryNode[] | undefined, id: number | string): ProductCategoryNode | null {
+function findNodeById(
+    nodes: ProductCategoryNode[] | undefined,
+    id: number | string
+): ProductCategoryNode | null {
     if (!nodes?.length) return null;
     const idStr = String(id);
     for (const node of nodes) {
@@ -72,7 +91,13 @@ const categoryInfo = computed(() => {
     const tree = categoryTree.value;
     const cid = categoryId.value;
     if (!tree?.length || cid == null) {
-        return { categoryLabel: "", seriesId: null as number | null, seriesLabel: "", seriesSlug: "", banner: "/images/men_top.jpg" };
+        return {
+            categoryLabel: "",
+            seriesId: null as number | null,
+            seriesLabel: "",
+            seriesSlug: "",
+            banner: "/images/men_top.jpg"
+        };
     }
     const node = findNodeById(tree, cid);
     const categoryLabel = node?.label ?? "";
@@ -97,7 +122,8 @@ const pageTitle = computed(() => {
 const bannerSrc = computed(() => categoryInfo.value.banner);
 const seriesSlug = computed(() => categoryInfo.value.seriesSlug);
 
-const { data: products, loading: productsLoading } = useAppProductsList(categoryId);
+const { data: products, loading: productsLoading } =
+    useAppProductsList(categoryId);
 
 /** ProductCard 需 product_id，API 回傳為 id；補齊 NewProductItem 所需欄位（列表 API 未含 size/price） */
 const productsForCard = computed<NewProductItem[]>(() =>
@@ -115,10 +141,13 @@ const productsForCard = computed<NewProductItem[]>(() =>
     }))
 );
 
+const { saveScroll } = usePageScrollRestore({
+    isContentReady: () => !productsLoading.value && productsForCard.value.length > 0
+});
+
 useSeoMeta({
     title: pageTitle
 });
-
 </script>
 
 <template>
@@ -134,13 +163,23 @@ useSeoMeta({
                 <div class="page_title page_title-style1">{{ pageTitle }}</div>
             </section>
             <section class="products-wrap pb-8">
-                <div v-if="productsLoading" class="products-loading">載入中...</div>
-                <ul v-else class="products-list">
-                    <li v-for="product in productsForCard" :key="product.id" class="products-item">
+                <div v-if="productsLoading" class="products-loading">
+                    載入中...
+                </div>
+                <ul
+                    v-else
+                    class="products-list"
+                    @mousedown.capture="saveScroll">
+                    <li
+                        v-for="product in productsForCard"
+                        :key="product.id"
+                        class="products-item">
                         <ProductCard :product="product" />
                     </li>
                 </ul>
-                <p v-if="!productsLoading && productsForCard.length === 0" class="text-gray-500">
+                <p
+                    v-if="!productsLoading && productsForCard.length === 0"
+                    class="text-gray-500">
                     此分類暫無商品
                 </p>
             </section>

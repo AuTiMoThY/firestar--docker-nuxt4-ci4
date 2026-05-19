@@ -54,9 +54,12 @@ export const useAppProductsList = (categoryId: MaybeRefOrGetter<number | null | 
         return res.data.total;
     });
 
+    /** 僅在尚無快取資料時視為載入中，避免返回列表時短暫顯示「載入中」 */
+    const isLoading = computed(() => loading.value && list.value.length === 0);
+
     return {
         data: list,
         total,
-        loading
+        loading: isLoading
     };
 };

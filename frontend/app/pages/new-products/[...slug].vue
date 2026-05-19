@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import { consumeScrollRestorePending } from "~/utils/scrollRestore";
+
+defineOptions({ name: "NewProductsPage" });
+
+definePageMeta({
+    key: (route) => route.fullPath,
+    /** 上一頁返回時阻止 Nuxt 預設捲到頂端（production 關鍵） */
+    scrollToTop: (to) => {
+        if (!import.meta.client) return true;
+        return !consumeScrollRestorePending(to.path);
+    }
+});
 const route = useRoute();
 
 const seriesId = computed(() => {
@@ -46,10 +58,14 @@ const { data: newProducts, loading: newProductsLoading } = useAppNewProducts(
 const { data: categoryTree, loading: categoryLoading } =
     useProductsCategoryTree();
 
+const { saveScroll } = usePageScrollRestore({
+    isContentReady: () =>
+        !newProductsLoading.value && (newProducts.value?.length ?? 0) > 0
+});
+
 useSeoMeta({
     title: pageTitle.value
 });
-
 </script>
 
 <template>
@@ -65,9 +81,14 @@ useSeoMeta({
                 <div class="page_title page_title-style1">{{ pageTitle }}</div>
             </section>
             <section class="new-products-wrap pb-8">
-                <div v-if="newProductsLoading" class="products-loading">載入中...</div>
-                <ul v-else class="new-products-list">
-                    <li v-for="product in newProducts" :key="product.id" class="new-products-item">
+                <div v-if="newProductsLoading" class="products-loading">
+                    載入中...
+                </div>
+                <ul v-else class="new-products-list" @mousedown.capture="saveScroll">
+                    <li
+                        v-for="product in newProducts"
+                        :key="product.id"
+                        class="new-products-item">
                         <ProductCard :product="product" />
                     </li>
                 </ul>
@@ -80,7 +101,8 @@ useSeoMeta({
 
 .new-products-wrap {
     @apply px-8;
-}.new-products-list {
+}
+.new-products-list {
     @apply grid grid-cols-3 gap-4 max-lg:grid-cols-2;
 }
 </style>
