@@ -181,11 +181,20 @@ useSeoMeta({
     title: () => product.value ? `${product.value.name_tw} | 商品介紹` : "商品介紹"
 });
 
-onMounted(() => {
-    Fancybox.bind("[data-fancybox]", {
-        // Your custom options
-    });
-});
+function bindFancybox() {
+    Fancybox.unbind("[data-fancybox]");
+    Fancybox.bind("[data-fancybox]");
+}
+
+function unbindFancybox() {
+    Fancybox.unbind("[data-fancybox]");
+    Fancybox.close();
+}
+
+onMounted(bindFancybox);
+onActivated(bindFancybox);
+onUnmounted(unbindFancybox);
+onDeactivated(unbindFancybox);
 </script>
 
 <template>

@@ -7,13 +7,14 @@ useSeoMeta({
     title: pageTitle
 });
 
-const { slug } = useRoute().params;
-
-const { bicycleCategoryList } = useAppBicycleCategory();
+const route = useRoute();
+const { bicycleCategoryList, loading: categoryLoading } =
+    useAppBicycleCategory();
 
 const slugVal = computed(() => {
-    const raw = Array.isArray(slug) ? slug[0] : slug;
-    return raw === undefined || raw === null || raw === "" ? "" : String(raw);
+    const raw = route.params.slug;
+    const val = Array.isArray(raw) ? raw[0] : raw;
+    return val === undefined || val === null || val === "" ? "" : String(val);
 });
 
 const categoryId = computed(() => {
@@ -39,13 +40,28 @@ const navMenuItems = computed(() =>
     }))
 );
 
-const { bicycleList } = useAppBicycle(categoryId);
+const { bicycleList, loading: bicycleLoading } = useAppBicycle(categoryId);
 
-onMounted(() => {
-    Fancybox.bind("[data-fancybox]", {
-        // Your custom options
-    });
-});
+const bicycleListLoading = computed(
+    () =>
+        categoryLoading.value ||
+        (!!categoryId.value && bicycleLoading.value)
+);
+
+function bindFancybox() {
+    Fancybox.unbind("[data-fancybox]");
+    Fancybox.bind("[data-fancybox]");
+}
+
+function unbindFancybox() {
+    Fancybox.unbind("[data-fancybox]");
+    Fancybox.close();
+}
+
+onMounted(bindFancybox);
+onActivated(bindFancybox);
+onUnmounted(unbindFancybox);
+onDeactivated(unbindFancybox);
 </script>
 <template>
     <div class="bicycle_page">

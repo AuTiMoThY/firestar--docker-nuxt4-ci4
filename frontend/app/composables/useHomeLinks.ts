@@ -14,8 +14,7 @@ type DataResponse = {
 };
 
 export const useHomeLinks = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data: homeLinksData } = useAsyncData<DataResponse>(
         "home-links",

@@ -24,8 +24,7 @@ export const BANNER_POSITION_TOP = 1;
 export const BANNER_POSITION_BOTTOM = 2;
 
 export const useHomeBanner = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data: bannerTopData } = useAsyncData<DataResponse>(
         "home-banner-top",

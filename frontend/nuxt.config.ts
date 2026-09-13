@@ -78,13 +78,16 @@ export default defineNuxtConfig({
         ],
     },
 
-    // 開發時將 /api 代理到後端（避免拿到 Nuxt 的 HTML）
+    // /api 轉到後端：devProxy 給 nuxt dev；routeRules 給 build/preview/正式 Node
     nitro: {
         devProxy: {
             "/api": {
                 target: apiBase,
                 changeOrigin: true
             }
+        },
+        routeRules: {
+            "/api/**": { proxy: `${apiBase}/**` }
         }
     },
 

@@ -58,8 +58,7 @@ type ApiResponse = {
  * @param productId 商品 ID（可為 ref/computed）
  */
 export const useProductDetail = (productId: MaybeRefOrGetter<number | string | null | undefined>) => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
     const id = computed(() => {
         const v = toValue(productId);
         if (v == null || v === "") return null;

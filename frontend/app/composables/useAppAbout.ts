@@ -9,8 +9,7 @@ type DataResponse = {
 };
 
 export const useAppAbout = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data } = useAsyncData<DataResponse>(
         "app-about",

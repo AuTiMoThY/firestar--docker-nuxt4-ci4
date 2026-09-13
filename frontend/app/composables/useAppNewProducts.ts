@@ -21,8 +21,7 @@ type DataResponse = {
 
 /** seriesId 可傳 number 或 Ref/ComputedRef，傳 ref 時切換路由會自動重新請求 */
 export const useAppNewProducts = (seriesId: MaybeRefOrGetter<number>) => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
     const id = computed(() => toValue(seriesId));
 
     const { data: newProductsData, pending: loading } = useAsyncData<DataResponse>(
@@ -31,7 +30,8 @@ export const useAppNewProducts = (seriesId: MaybeRefOrGetter<number>) => {
             $fetch<DataResponse>(`${apiBase}/new-products/get?series_id=${id.value}`).catch(() => ({
                 success: false,
                 data: null
-            }))
+            })),
+        { watch: [id] }
     );
 
     const data = computed(() => {

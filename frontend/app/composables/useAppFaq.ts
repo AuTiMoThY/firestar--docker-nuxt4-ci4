@@ -35,8 +35,7 @@ type ItemsResponse = {
 };
 
 export const useAppFaq = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data: pageData } = useAsyncData<PageResponse>(
         "app-faq-page",

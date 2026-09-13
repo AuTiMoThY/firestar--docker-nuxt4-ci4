@@ -24,8 +24,7 @@ type DataResponse = {
  * @param categoryId 分類 ID（可為 ref/computed）
  */
 export const useAppProductsList = (categoryId: MaybeRefOrGetter<number | null | undefined>) => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
     const id = computed(() => toValue(categoryId));
 
     const { data: productsData, pending: loading } = useAsyncData<DataResponse>(

@@ -106,7 +106,8 @@ services:
       MYSQL_USER: ${MYSQL_USER:-app_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-app_password}
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      # 容器內仍聽 3306；左邊是本機埠。預設 8084，避免與 myanmar（33060）、apa_forum（8094）搶 3306
+      - "${MYSQL_PORT:-8084}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
@@ -114,7 +115,8 @@ services:
     networks:
       - firestar-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      # 使用 CMD-SHELL 讓密碼從容器內環境變數讀取，避免 compose 解析時未設定 .env 導致健康檢查失敗
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5

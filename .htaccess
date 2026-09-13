@@ -1,0 +1,37 @@
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+PassengerAppRoot "/home/auozzy/firestar.com.tw"
+PassengerBaseURI "/"
+PassengerNodejs "/home/auozzy/nodevenv/firestar.com.tw/20/bin/node"
+PassengerAppType node
+PassengerStartupFile .output/server/index.mjs
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
+
+# Node / Passenger 停止時不要列出目錄（避免 Index of /），改顯示維護頁
+Options -Indexes
+ErrorDocument 403 /maintenance.html
+ErrorDocument 502 /maintenance.html
+ErrorDocument 503 /maintenance.html
+
+<IfModule mod_headers.c>
+    <Files "maintenance.html">
+        Header set Cache-Control "no-store, no-cache, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Retry-After "30"
+    </Files>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 維護頁、後端 API、上傳目錄不要改寫
+    RewriteRule ^maintenance\.html$ - [L]
+    RewriteRule ^api(/|$) - [L]
+    RewriteRule ^upload(/|$) - [L]
+
+    # 實際存在的檔案或目錄直接提供（首頁 / 是目錄，交給 Passenger）
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Passenger 未接手時，其餘網址顯示維護頁
+    RewriteRule ^(.*)$ /maintenance.html [L]
+</IfModule>

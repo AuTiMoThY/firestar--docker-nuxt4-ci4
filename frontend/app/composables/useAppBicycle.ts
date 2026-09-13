@@ -18,11 +18,10 @@ type DataResponse = {
 };
 
 export const useAppBicycle = (categoryId: MaybeRefOrGetter<number | null | undefined>) => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
     const id = computed(() => toValue(categoryId));
 
-    const { data: bicycleData } = useAsyncData<DataResponse>(
+    const { data: bicycleData, pending: loading } = useAsyncData<DataResponse>(
         () => `bicycle-list-by-category-id-${id.value ?? "none"}`,
         () => {
             const cid = id.value;
@@ -44,6 +43,7 @@ export const useAppBicycle = (categoryId: MaybeRefOrGetter<number | null | undef
     });
 
     return {
-        bicycleList
+        bicycleList,
+        loading
     };
 }

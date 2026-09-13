@@ -10,8 +10,7 @@ type DataResponse = {
 
 
 export const useAppLegal = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data } = useAsyncData<DataResponse>(
         "app-legal",

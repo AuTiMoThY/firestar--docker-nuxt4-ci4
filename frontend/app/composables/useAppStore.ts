@@ -16,8 +16,7 @@ type ApiResponse = {
 };
 
 export const useAppStore = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const storeList = ref<StoreRow[]>([]);
     const loading = ref(false);

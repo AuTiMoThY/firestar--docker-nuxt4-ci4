@@ -25,8 +25,7 @@ type CompanyBaseResponse = {
 
 
 export const useCompanyBase = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data } = useAsyncData<CompanyBaseResponse>(
         "company-base",

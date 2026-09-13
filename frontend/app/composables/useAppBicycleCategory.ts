@@ -12,10 +12,9 @@ type DataResponse = {
 };
 
 export const useAppBicycleCategory = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
-    const { data: bicycleCategoryData } = useAsyncData<DataResponse>(
+    const { data: bicycleCategoryData, pending: loading } = useAsyncData<DataResponse>(
         "bicycle-category-list",
         () =>
             $fetch<DataResponse>(`${apiBase}/bicycle-category/get`).catch(() => ({
@@ -36,6 +35,7 @@ export const useAppBicycleCategory = () => {
     });
 
     return {
-        bicycleCategoryList
+        bicycleCategoryList,
+        loading
     };
 };

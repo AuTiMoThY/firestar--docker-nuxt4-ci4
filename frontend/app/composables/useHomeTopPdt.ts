@@ -16,8 +16,7 @@ type DataResponse = {
 };
 
 export const useHomeTopPdt = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data: homeTopPdtData } = useAsyncData<DataResponse>(
         "home-top-pdt-list",

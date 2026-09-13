@@ -13,8 +13,7 @@ type DataResponse = {
 };
 
 export const useProductsCategoryTree = () => {
-    const { public: runtimePublic } = useRuntimeConfig();
-    const apiBase = runtimePublic.apiBase as string;
+    const apiBase = useApiBase();
 
     const { data: categoryTreeData, pending: loading } = useAsyncData<DataResponse>(
         "products-category-tree",
