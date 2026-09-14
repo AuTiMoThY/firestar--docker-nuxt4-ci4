@@ -64,7 +64,7 @@ const { saveScroll } = usePageScrollRestore({
 });
 
 useSeoMeta({
-    title: pageTitle.value
+    title: pageTitle
 });
 </script>
 

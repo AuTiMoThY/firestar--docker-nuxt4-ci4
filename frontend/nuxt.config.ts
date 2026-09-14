@@ -50,7 +50,9 @@ export default defineNuxtConfig({
     runtimeConfig: {
         public: {
             apiBase,
-            uploadPath: "/upload"
+            uploadPath: "/upload",
+            // 正規網域（不含 www）。www / apex 並存會被搜尋引擎當成重複頁。
+            siteUrl: "https://firestar.com.tw"
         }
     },
 

@@ -6,9 +6,24 @@ PassengerAppType node
 PassengerStartupFile .output/server/index.mjs
 # DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
 
-# Node / Passenger 停止時不要列出目錄（避免 Index of /），改顯示維護頁
+# addon / parked domain 無法在 cPanel 開 Force HTTPS，改由這裡 301 到 https。
+# 前台 /api 為同源；用 http 開站時瀏覽器 origin 不在 CORS 白名單，資料會抓不到。
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # www 與 apex 內容相同，搜尋引擎會當成重複頁。統一 301 到 firestar.com.tw。
+    RewriteCond %{HTTP_HOST} ^www\.firestar\.com\.tw$ [NC]
+    RewriteRule ^ https://firestar.com.tw%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Node 在跑時：不要把路由改寫到 maintenance.html，否則會搶走 Passenger。
+# Node 停止時：關掉目錄列表，並用 403/404/502/503 顯示維護頁。
 Options -Indexes
 ErrorDocument 403 /maintenance.html
+ErrorDocument 404 /maintenance.html
 ErrorDocument 502 /maintenance.html
 ErrorDocument 503 /maintenance.html
 
@@ -18,20 +33,4 @@ ErrorDocument 503 /maintenance.html
         Header set Pragma "no-cache"
         Header set Retry-After "30"
     </Files>
-</IfModule>
-
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-
-    # 維護頁、後端 API、上傳目錄不要改寫
-    RewriteRule ^maintenance\.html$ - [L]
-    RewriteRule ^api(/|$) - [L]
-    RewriteRule ^upload(/|$) - [L]
-
-    # 實際存在的檔案或目錄直接提供（首頁 / 是目錄，交給 Passenger）
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-
-    # Passenger 未接手時，其餘網址顯示維護頁
-    RewriteRule ^(.*)$ /maintenance.html [L]
 </IfModule>

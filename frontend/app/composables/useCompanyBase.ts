@@ -27,7 +27,8 @@ type CompanyBaseResponse = {
 export const useCompanyBase = () => {
     const apiBase = useApiBase();
 
-    const { data } = useAsyncData<CompanyBaseResponse>(
+    // 回傳完整 useAsyncData，app.vue 才能 await，讓 SSR 在輸出 <title>/description 前等到公司名稱
+    return useAsyncData<CompanyBaseResponse>(
         "company-base",
         () =>
             $fetch<CompanyBaseResponse>(`${apiBase}/company-base/get`).catch(() => ({
@@ -35,6 +36,4 @@ export const useCompanyBase = () => {
                 data: null
             }))
     );
-
-    return { data };
 };
